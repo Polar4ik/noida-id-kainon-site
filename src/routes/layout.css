@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+@theme {
+	--font-sans: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	--color-ink: #0b0b0b;
+	--color-ink-2: #0b0b0b;
+	--color-panel: #0b0b0b;
+	--color-line: #0b0b0b;
+	--color-accent: #ededed;
+	--color-muted: #ededed;
+	--color-faint: #ededed;
+
+	--radius-sm: 2px;
+	--radius-md: 2px;
+	--radius-lg: 2px;
+	--radius-xl: 2px;
+	--radius-2xl: 2px;
+	--radius-3xl: 2px;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--color-ink);
+	color: var(--color-accent);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	overflow-x: hidden;
+}
+
+::selection {
+	background: var(--color-accent);
+	color: var(--color-ink);
+}
+
+@layer components {
+	.panel {
+		background: var(--color-panel);
+	}
+
+	.ui-btn {
+		position: relative;
+		isolation: isolate;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		overflow: hidden;
+		border: 0;
+		background: transparent;
+		padding: 0.4rem 0.7rem;
+		font-size: 0.8rem;
+		line-height: 1.2;
+		white-space: nowrap;
+		color: var(--color-accent);
+		cursor: pointer;
+		transition: color 0.1s ease;
+	}
+
+	.ui-btn::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--color-accent);
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform 0.1s ease-out;
+	}
+
+	.ui-btn:hover,
+	.ui-btn[aria-pressed='true'],
+	.ui-btn[aria-current='page'],
+	.ui-btn.is-solid {
+		color: var(--color-ink);
+	}
+
+	.ui-btn:hover::before,
+	.ui-btn[aria-pressed='true']::before,
+	.ui-btn[aria-current='page']::before,
+	.ui-btn.is-solid::before {
+		transform: scaleX(1);
+	}
+
+	.ui-btn.is-solid {
+		background: var(--color-accent);
+	}
+
+	.ui-btn:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
+.no-scrollbar {
+	scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
