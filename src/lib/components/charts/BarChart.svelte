@@ -15,6 +15,9 @@
 		formatValue?: (value: number) => string;
 		onSelect?: (index: number) => void;
 		selectedIndex?: number;
+		labelAngle?: number;
+		labelFontSize?: number;
+		tickFontSize?: number;
 	}
 
 	let {
@@ -25,13 +28,24 @@
 		unit = '',
 		formatValue = (v) => String(Math.round(v)),
 		onSelect,
-		selectedIndex = -1
+		selectedIndex = -1,
+		labelAngle = 0,
+		labelFontSize = 16,
+		tickFontSize = 16
 	}: Props = $props();
 
 	const W = 720;
-	const pad = { top: 16, right: 10, bottom: 30, left: 38 };
+	const pad = { top: 16, right: 10, left: 38 };
 	const plotW = W - pad.left - pad.right;
-	let plotH = $derived(height - pad.top - pad.bottom);
+	let padBottom = $derived.by(() => {
+		if (!labelAngle) return 30;
+		const radians = (Math.abs(labelAngle) * Math.PI) / 180;
+		const maxChars = Math.max(1, ...data.map((d) => d.label.length));
+		const extent = Math.ceil(maxChars * labelFontSize * 0.6 * Math.sin(radians));
+		return Math.max(42, extent + 22);
+	});
+	let labelY = $derived(height - padBottom + 16);
+	let plotH = $derived(height - pad.top - padBottom);
 
 	let rawMax = $derived(maxValue ?? Math.max(1, ...data.map((d) => d.value)));
 	let step = $derived(Math.max(1, Math.ceil(rawMax / 4)));
@@ -91,7 +105,7 @@
 				x={pad.left - 8}
 				y={yFor(t) + 3}
 				text-anchor="end"
-				font-size="10"
+				font-size={tickFontSize}
 				fill="var(--color-accent)"
 				font-family="var(--font-mono)"
 			>
@@ -134,9 +148,10 @@
 				{#if i % tickEvery === 0}
 					<text
 						x={cx}
-						y={height - pad.bottom + 16}
-						text-anchor="middle"
-						font-size="10"
+						y={labelY}
+						text-anchor={labelAngle ? 'end' : 'middle'}
+						transform={labelAngle ? `rotate(${labelAngle} ${cx} ${labelY})` : undefined}
+						font-size={labelFontSize}
 						fill="var(--color-accent)"
 						font-family="var(--font-mono)"
 					>

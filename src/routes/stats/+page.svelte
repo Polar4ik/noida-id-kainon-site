@@ -55,6 +55,62 @@
 		}))
 	);
 
+	// --- canvas sizes -------------------------------------------------------
+	let sizeGroups = $derived.by(() => {
+		const map = new Map<string, { w: number; h: number; count: number }>();
+		for (const art of statsArtworks) {
+			const w = art.origW || art.w;
+			const h = art.origH || art.h;
+			const key = `${w}x${h}`;
+			const entry = map.get(key);
+			if (entry) entry.count += 1;
+			else map.set(key, { w, h, count: 1 });
+		}
+		return [...map.values()].sort((a, b) => b.count - a.count || b.w * b.h - a.w * a.h);
+	});
+
+	let sizeData = $derived(
+		sizeGroups.map((group) => ({
+			label: `${group.w}×${group.h}`,
+			value: group.count,
+			hint: `${group.w} × ${group.h} px · ${((group.count / Math.max(1, statsArtworks.length)) * 100).toFixed(1)}%`
+		}))
+	);
+
+	let topSize = $derived(sizeGroups[0] ?? { w: 0, h: 0, count: 0 });
+
+	let orientationCounts = $derived.by(() => {
+		let horizontal = 0;
+		let vertical = 0;
+		let square = 0;
+		for (const art of statsArtworks) {
+			const w = art.origW || art.w;
+			const h = art.origH || art.h;
+			if (w > h) horizontal += 1;
+			else if (h > w) vertical += 1;
+			else square += 1;
+		}
+		return { horizontal, vertical, square };
+	});
+
+	let orientationData = $derived([
+		{
+			label: 'гор.',
+			value: orientationCounts.horizontal,
+			hint: 'ширина больше высоты'
+		},
+		{
+			label: 'верт.',
+			value: orientationCounts.vertical,
+			hint: 'высота больше ширины'
+		},
+		{
+			label: 'квадр.',
+			value: orientationCounts.square,
+			hint: 'квадратный холст'
+		}
+	]);
+
 	// --- words --------------------------------------------------------------
 	let wordFreq = $derived.by(() => {
 		const freq = new Map<string, number>();
@@ -194,6 +250,7 @@
 		/>
 		<StatCard label="частое слово" value={topWord} hint="{topWordCount} раз" />
 		<StatCard label="цветов" value={dataset.totalColors} hint="в ≥ 2 работах" />
+		<StatCard label="частый размер" value="{topSize.w}×{topSize.h}" hint="{topSize.count} работ" />
 		<!-- <StatCard
 			label="период"
 			value="2026"
@@ -207,12 +264,12 @@
 			<p class="font-mono text-[11px] text-faint">клик по месяцу — открыть его работы в канве</p>
 		</div>
 
-		<div class="grid gap-4 lg:grid-cols-3">
-			<div class="panel p-4 lg:col-span-2">
+		<div class="grid gap-4 lg:grid-cols-2">
+			<div class="panel p-4">
 				<div class="mb-2 flex items-center justify-between">
 					<p class="text-sm font-medium text-accent">Работы по месяцам</p>
 				</div>
-				<BarChart data={monthData} height={260} onSelect={openMonth} />
+				<BarChart data={monthData} height={360} onSelect={openMonth} />
 			</div>
 
 			<div class="panel p-4">
@@ -222,7 +279,34 @@
 						пик — {WEEKDAYS_FULL[topWeekdayIndex]}
 					</span>
 				</div>
-				<BarChart data={weekdayData} height={260} />
+				<BarChart data={weekdayData} height={360} />
+			</div>
+		</div>
+	</section>
+
+	<section class="mt-10">
+		<div class="mb-3 flex items-end justify-between gap-3">
+			<h2 class="text-lg font-semibold tracking-tight text-accent">Размеры</h2>
+			<p class="font-mono text-[11px] text-faint">оригинальные холсты до экспорта в PNG</p>
+		</div>
+
+		<div class="grid gap-4 lg:grid-cols-2">
+			<div class="panel p-4">
+				<div class="mb-2 flex items-center justify-between">
+					<p class="text-sm font-medium text-accent">Размеры холстов</p>
+					<span class="font-mono text-[11px] text-faint">{sizeGroups.length} вариантов</span>
+				</div>
+				<BarChart data={sizeData} height={360} labelAngle={-60} labelFontSize={15} />
+			</div>
+
+			<div class="panel p-4">
+				<div class="mb-2 flex items-center justify-between">
+					<p class="text-sm font-medium text-accent">Ориентация</p>
+					<span class="font-mono text-[11px] text-faint">
+						{orientationCounts.horizontal} гор. / {orientationCounts.vertical} верт.
+					</span>
+				</div>
+				<BarChart data={orientationData} height={360} />
 			</div>
 		</div>
 	</section>

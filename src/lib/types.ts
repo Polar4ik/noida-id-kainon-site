@@ -15,6 +15,9 @@ export interface Artwork {
 	full: string;
 	w: number;
 	h: number;
+	/** Original canvas size from the source .aseprite / .kra file. */
+	origW: number;
+	origH: number;
 	dw: number;
 	dh: number;
 	x: number;

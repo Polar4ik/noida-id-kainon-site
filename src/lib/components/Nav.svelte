@@ -17,7 +17,7 @@
 		<a
 			href={link.href}
 			aria-current={path === link.href ? 'page' : undefined}
-			class="ui-btn justify-start px-3 py-3 text-[13px] md:w-full md:py-2"
+			class="ui-btn justify-start bg-black px-3 py-3 text-[13px] md:w-full md:py-2"
 		>
 			{link.label}
 		</a>

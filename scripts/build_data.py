@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from datetime import date
 from hashlib import md5
 from pathlib import Path
 
 from PIL import Image
+
+from origin_sizes import OriginIndex, resolve_canvas_size
 
 # ----------------------------------------------------------------------------
 # config
@@ -24,6 +27,7 @@ from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = Path("C:/Users/Polar4ik/Pictures/rissenki")
+ORIGIN_DIR = SOURCE_DIR / "origin"
 
 STATIC_DIR = PROJECT_ROOT / "static"
 ART_DIR = STATIC_DIR / "art"
@@ -298,7 +302,32 @@ def add_skyline(skyline: list[list], x: int, y: int, w: int) -> list[list]:
 # ----------------------------------------------------------------------------
 
 
+def refresh_origin_sizes() -> None:
+	"""Patch only origW/origH in artworks.json, without touching web assets."""
+	if not DATA_FILE.exists():
+		raise SystemExit(f"dataset not found: {DATA_FILE}")
+	payload = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+	origin_index = OriginIndex(ORIGIN_DIR)
+	counts: dict[str, int] = {}
+	for image in payload["images"]:
+		png_path = SOURCE_DIR / f"{image['raw']}.png"
+		(canvas_w, canvas_h), source = resolve_canvas_size(image["raw"], png_path, origin_index)
+		if canvas_w and canvas_h:
+			image["origW"] = canvas_w
+			image["origH"] = canvas_h
+			counts[source] = counts.get(source, 0) + 1
+	DATA_FILE.write_text(
+		json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+		encoding="utf-8",
+	)
+	print(f"updated canvas sizes for {sum(counts.values())}/{len(payload['images'])} images: {counts}")
+
+
 def main() -> None:
+	if "--sizes-only" in sys.argv:
+		refresh_origin_sizes()
+		return
+
 	if not SOURCE_DIR.exists():
 		raise SystemExit(f"source folder not found: {SOURCE_DIR}")
 
@@ -318,6 +347,7 @@ def main() -> None:
 	images: list[dict] = []
 	color_counts: dict[str, dict] = {}
 	skipped: list[str] = []
+	origin_index = OriginIndex(ORIGIN_DIR)
 
 	for index, path in enumerate(files):
 		image_id = f"{index:04d}"
@@ -330,6 +360,9 @@ def main() -> None:
 			continue
 
 		orig_w, orig_h = img.size
+		(canvas_w, canvas_h), _canvas_source = resolve_canvas_size(
+			path.stem, path, origin_index
+		)
 		meta = parse_name(path.stem)
 		in_stats = not is_stats_blacklisted(path.name)
 
@@ -380,6 +413,8 @@ def main() -> None:
 				"full": f"/art/full/{image_id}.png",
 				"w": orig_w,
 				"h": orig_h,
+				"origW": canvas_w,
+				"origH": canvas_h,
 				"dw": dw,
 				"dh": dh,
 				"x": 0,
