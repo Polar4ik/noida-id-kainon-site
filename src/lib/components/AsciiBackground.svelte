@@ -1,5 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { ARTIST_HANDLE, ARTIST_NAME } from '#lib/site';
+
+	interface Props {
+		bottom?: string;
+	}
+
+	let { bottom = ARTIST_HANDLE }: Props = $props();
 
 	const COLOR_LIST = [
 		'#2e222f',
@@ -83,8 +90,7 @@
 		return pool[Math.floor(Math.random() * pool.length)];
 	}
 
-	const TITLE_TOP = "Noida Id' Kainon'";
-	const TITLE_BOTTOM = 'demo-2026';
+	const TITLE_TOP = ARTIST_NAME;
 	const TITLE_BLUE = '#4d9be6';
 
 	const LAYERS = 3;
@@ -121,7 +127,7 @@
 			if (titlePlan) return titlePlan;
 			titlePlan = {
 				top: [...TITLE_TOP].map((ch) => ({ ch, rot: (Math.random() - 0.5) * 0.5 })),
-				bottom: [...TITLE_BOTTOM].map((ch) => ({
+				bottom: [...bottom].map((ch) => ({
 					ch,
 					rot: (Math.random() - 0.5) * 0.5,
 					color: COLOR_LIST[Math.floor(Math.random() * COLOR_LIST.length)]

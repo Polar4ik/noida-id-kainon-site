@@ -9,6 +9,11 @@ node_modules
 /.svelte-kit
 /build
 
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
 # OS
 .DS_Store
 Thumbs.db

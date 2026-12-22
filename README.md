@@ -45,10 +45,18 @@ npm run dev -- --open
 
 ## Building
 
-To create a production version of your app:
+`npm run build` first rebuilds the artwork dataset and optimized images through uv (`uv run scripts/build_data.py` and `pyproject.toml`), then runs `vite build`.
+
+If the local source folder (`C:/Users/Polar4ik/Pictures/rissenki`, or `ART_SOURCE_DIR`) is not available — for example on Vercel — the data step is skipped and the existing `src/lib/data/artworks.json` and `static/art/` are used.
 
 ```sh
 npm run build
+
+# only dataset + assets
+npm run build:data
+
+# skip the data step explicitly (PowerShell: $env:SKIP_DATA_BUILD='1'; npm run build)
+SKIP_DATA_BUILD=1 npm run build
 ```
 
 You can preview the production build with `npm run preview`.

@@ -5,12 +5,13 @@ Reads PNGs from the artist's folder, parses names of the form
 copies/generates web assets into static/art, packs a collage layout and
 writes src/lib/data/artworks.json.
 
-Run from the project root:  python scripts/build_data.py
+Run from the project root:  uv run scripts/build_data.py
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -26,7 +27,7 @@ from origin_sizes import OriginIndex, resolve_canvas_size
 # ----------------------------------------------------------------------------
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIR = Path("C:/Users/Polar4ik/Pictures/rissenki")
+SOURCE_DIR = Path(os.environ.get("ART_SOURCE_DIR") or "C:/Users/Polar4ik/Pictures/rissenki")
 ORIGIN_DIR = SOURCE_DIR / "origin"
 
 STATIC_DIR = PROJECT_ROOT / "static"
@@ -329,7 +330,9 @@ def main() -> None:
 		return
 
 	if not SOURCE_DIR.exists():
-		raise SystemExit(f"source folder not found: {SOURCE_DIR}")
+		print(f"source folder not found: {SOURCE_DIR}")
+		print("skipping artwork data build; using existing dataset and static assets")
+		return
 
 	for d in (THUMB_DIR, FULL_DIR, DATA_FILE.parent):
 		d.mkdir(parents=True, exist_ok=True)
