@@ -374,11 +374,13 @@ def main() -> None:
 		thumb.thumbnail((THUMB_MAX, THUMB_MAX), Image.NEAREST)
 		thumb_path = THUMB_DIR / f"{image_id}.png"
 		thumb.save(thumb_path, optimize=True)
+		thumb_version = md5(thumb_path.read_bytes()).hexdigest()[:8]
 
 		full = img.convert("RGB")
 		full.thumbnail((FULL_MAX, FULL_MAX), Image.NEAREST)
 		full_path = FULL_DIR / f"{image_id}.png"
 		full.save(full_path, optimize=True)
+		full_version = md5(full_path.read_bytes()).hexdigest()[:8]
 
 		# collage display size
 		scale = min(DISPLAY_MAX / orig_w, DISPLAY_MAX / orig_h, 1.0)
@@ -412,8 +414,8 @@ def main() -> None:
 				"weekday": meta["weekday"],
 				"variant": meta["variant"],
 				"inStats": in_stats,
-				"thumb": f"/art/thumb/{image_id}.png",
-				"full": f"/art/full/{image_id}.png",
+				"thumb": f"/art/thumb/{image_id}.png?v={thumb_version}",
+				"full": f"/art/full/{image_id}.png?v={full_version}",
 				"w": orig_w,
 				"h": orig_h,
 				"origW": canvas_w,
