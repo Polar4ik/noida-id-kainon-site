@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>void*</title>
+</svelte:head>
+
 <div class="root-page">
 	<p>Здесь нечего нет</p>
 	<a class="demo-link" href="/demo">demo-26</a>
