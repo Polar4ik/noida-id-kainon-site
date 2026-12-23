@@ -1,12 +1,10 @@
 <div class="root-page">
-	<!-- сюда позже можно положить фоновую webp-анимацию -->
 	<p>Здесь нечего нет</p>
 	<a class="demo-link" href="/demo">demo-26</a>
 </div>
 
 <style>
 	.root-page {
-		/* Размер и позиция кнопки — меняй эти значения */
 		--demo-link-size: 1rem;
 		--demo-link-x: 15rem;
 		--demo-link-y: 0rem;

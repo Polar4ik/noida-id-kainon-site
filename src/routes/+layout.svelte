@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.png';
 	import AsciiBackground from '#lib/components/AsciiBackground.svelte';
 	import { ARTIST_HANDLE, DEMO_TITLE, SITE_TITLE } from '#lib/site';
 	import type { LayoutProps } from './$types';
@@ -18,7 +18,6 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>{isDemo ? DEMO_TITLE : SITE_TITLE}</title>
 </svelte:head>
 
 <div class="relative flex h-dvh w-full flex-col md:flex-row">
